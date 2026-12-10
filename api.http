@@ -180,3 +180,45 @@ token: {{userToken}}
 # 期望：code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+
+####################################################################
+#  四种请求参数注解演示
+#  1. @PathVariable  —— 参数在 URL 路径里
+#  2. @RequestParam  —— 参数在问号后面
+#  3. @RequestHeader —— 参数在请求头里
+#  4. @RequestBody   —— 参数在请求体里（JSON → 对象/DTO）
+####################################################################
+
+### 18. 根据ID查询员工 —— @PathVariable
+# 期望：code=200，返回 id=3 的员工（password 为 null）
+
+GET {{host}}/admin/employee/3
+token: {{adminToken}}
+
+
+### 19. 按姓名查询员工 —— @RequestParam
+# 期望：code=200，返回姓名里带「管理」的员工列表
+GET {{host}}/admin/employee/search?name=管理
+token: {{adminToken}}
+
+
+### 20. 读取请求头 —— @RequestHeader
+# 期望：code=200，返回 token 的长度、开头，以及 User-Agent
+GET {{host}}/admin/employee/header
+token: {{adminToken}}
+
+
+### 21. 新增员工 —— @RequestBody
+# 期望：code=200，账号创建成功（JSON 请求体自动绑定成 Employee 对象）
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "zhaoliu",
+  "password": "123456",
+  "name": "赵六",
+  "phone": "13800000004",
+  "role": "EMPLOYEE"
+}

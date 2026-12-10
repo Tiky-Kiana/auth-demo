@@ -91,6 +91,13 @@ public class EmployeeService {
         return e;
     }
 
+    /** 按姓名模糊查询，返回前同样抹掉密码哈希 */
+    public java.util.List<Employee> searchByName(String name) {
+        java.util.List<Employee> list = employeeMapper.listByName(name);
+        list.forEach(e -> e.setPassword(null));
+        return list;
+    }
+
     /**
      * 新增账号（管理端的「注册」）
      *

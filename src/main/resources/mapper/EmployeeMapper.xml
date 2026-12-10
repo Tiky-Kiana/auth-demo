@@ -16,6 +16,13 @@
         select * from employee where id = #{id}
     </select>
 
+    <!-- 按姓名模糊查询：concat 拼 %，避免直接拼字符串造成 SQL 注入 -->
+    <select id="listByName" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        where name like concat('%', #{name}, '%')
+        order by id
+    </select>
+
     <!--
       新增账号。
       useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，

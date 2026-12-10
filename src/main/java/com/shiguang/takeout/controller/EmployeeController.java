@@ -4,10 +4,11 @@ import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 管理端账号创建接口
@@ -42,5 +43,46 @@ public class EmployeeController {
     public Result<Void> save(@RequestBody Employee employee) {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
+    }
+
+    /**
+     * 按 ID 查询员工 —— @PathVariable 演示
+     *
+     * 请求：GET /admin/employee/3
+     * 这里的 3 是 URL 路径的一部分，对应 @PathVariable Long id；
+     * 不是 ?id=3 那种查询参数（那是下一条 @RequestParam 的用法）。
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        Employee employee = employeeService.getById(id);
+        return employee == null ? Result.error("员工不存在") : Result.success(employee);
+    }
+
+    /**
+     * 按姓名模糊查询 —— @RequestParam 演示
+     *
+     * 请求：GET /admin/employee/search?name=王
+     * name 出现在问号后面，对应 @RequestParam String name。
+     */
+    @GetMapping("/employee/search")
+    public Result<List<Employee>> searchByName(@RequestParam String name) {
+        return Result.success(employeeService.searchByName(name));
+    }
+
+    /**
+     * 读取请求头 —— @RequestHeader 演示
+     *
+     * 请求：GET /admin/employee/header，请求头里带 token。
+     * Controller 直接从请求头里把 token 取出来，看看它有多长、开头是什么。
+     */
+    @GetMapping("/employee/header")
+    public Result<Map<String, Object>> readHeader(
+            @RequestHeader("token") String token,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("tokenLength", token.length());
+        map.put("tokenPrefix", token.substring(0, Math.min(token.length(), 20)) + "...");
+        map.put("userAgent", userAgent);
+        return Result.success("请求头读取成功", map);
     }
 }

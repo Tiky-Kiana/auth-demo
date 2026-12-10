@@ -3,6 +3,8 @@ package com.shiguang.takeout.mapper;
 import com.shiguang.takeout.entity.Employee;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 员工账号数据访问
  *
@@ -19,6 +21,9 @@ public interface EmployeeMapper {
 
     /** 按 id 查（拿到令牌后查当前登录人信息） */
     Employee getById(@Param("id") Long id);
+
+    /** 按姓名模糊查询，用于演示 @RequestParam（查询参数） */
+    List<Employee> listByName(@Param("name") String name);
 
     /** 新增账号，注册时把 BCrypt 哈希写进去 */
     int insert(Employee employee);
