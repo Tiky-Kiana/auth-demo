@@ -11,7 +11,7 @@
 ```
 注册登录教学源码/
 ├── README.md                    ← 你正在看的文件
-├── api.http                     ← 21 条现成的测试请求，点一下就能发（含四种请求参数注解演示）
+├── api.http                     ← 26 条现成的测试请求，点一下就能发（含四种请求参数注解演示）
 ├── pom.xml                      ← Maven 依赖（Spring Boot 3.2.5 + MyBatis + JWT + BCrypt）
 ├── sql/auth.sql                 ← 建库建表 + 演示账号，执行一次即可
 ├── frontend/request.js          ← 前端 axios 封装：令牌怎么带上、401 怎么兜底
@@ -400,4 +400,29 @@ curl -s -X POST http://localhost:8090/admin/login -H "Content-Type: application/
 
 curl -s -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d '{"username":"","password":"123456"}'
 # {"code":400,"msg":"请输入账号","data":null}
+```
+
+---
+
+## 十、第 13 周课后作业：三个接口补完 + 打包 jar
+
+| 编号 | 接口 | 说明 |
+|---|---|---|
+| 1 | `GET /admin/employee/{id}` | 按编号查账号；id 不存在时返回 `code=200, data=null` |
+| 2 | `GET /admin/employees?name=&status=` | 可选条件列表：name 模糊、status 精确，两个都可传可不传（四种组合都能查） |
+| 3 | `PUT /admin/employees/disable` | 批量停用，请求体是 id 数组（如 `[2,3]`），返回受影响行数；空数组返回 400 |
+
+改动文件：
+
+- `controller/EmployeeController.java`：三个接口入口。
+- `service/EmployeeService.java`：`list(name, status)` 去空白 + 抹掉密码哈希；`disable(ids)` 校验空数组。
+- `mapper/EmployeeMapper.java`、`mapper/EmployeeMapper.xml`：`<where> + <if>` 动态列表 SQL、`<foreach>` 批量 `update ... where id in (...)`。
+- `common/GlobalExceptionHandler.java`：新增参数类型不匹配（如 `status=abc`）→ 400。
+- `api.http`：新增第 22–26 条（3 正常 + 2 异常）。
+
+打包运行：
+
+```bash
+mvn clean package
+java -jar target/auth-demo.jar
 ```

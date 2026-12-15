@@ -23,6 +23,30 @@
         order by id
     </select>
 
+    <!-- 可选条件列表：<where> 自动处理开头的 and，条件为空就不拼进去 -->
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <!-- 批量停用：foreach 把 List 展开成 (1,2,3)，一次 SQL 改完 -->
+    <update id="disableByIds">
+        update employee
+        set status = 0, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
     <!--
       新增账号。
       useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，

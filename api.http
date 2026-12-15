@@ -222,3 +222,44 @@ token: {{adminToken}}
   "phone": "13800000004",
   "role": "EMPLOYEE"
 }
+
+
+####################################################################
+#  第 13 周课后作业：可选条件列表 / 批量停用
+#  3 条正常路径（22–24） + 2 条异常路径（25–26）
+####################################################################
+
+### 22. 按编号查账号 —— id 不存在时 data=null（正常路径）
+# 期望：code=200，data=null（不报错，由调用方判断查没查到）
+GET {{host}}/admin/employee/999
+token: {{adminToken}}
+
+
+### 23. 带可选条件的列表 —— name + status 同时给（正常路径）
+# 期望：code=200，只返回姓名带「管理」且状态为启用的账号（admin）
+GET {{host}}/admin/employees?name=管理&status=1
+token: {{adminToken}}
+
+
+### 24. 批量停用 —— 请求体是 id 数组（正常路径）
+# 期望：code=200，msg=批量停用成功，data=1（演示用 id=2，测完记得把 status 改回 1）
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2]
+
+
+### 25. 批量停用 —— id 数组为空（异常路径）
+# 期望：code=400，msg=请选择要停用的账号
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[]
+
+
+### 26. 带可选条件的列表 —— status 不是数字（异常路径）
+# 期望：code=400，msg=参数格式不正确：status
+GET {{host}}/admin/employees?status=abc
+token: {{adminToken}}

@@ -54,8 +54,31 @@ public class EmployeeController {
      */
     @GetMapping("/employee/{id}")
     public Result<Employee> getById(@PathVariable Long id) {
-        Employee employee = employeeService.getById(id);
-        return employee == null ? Result.error("员工不存在") : Result.success(employee);
+        // 查不到不算异常：仍返回成功，data 为 null，让调用方自己判断
+        return Result.success(employeeService.getById(id));
+    }
+
+    /**
+     * 带可选条件的员工列表
+     *
+     * 请求：GET /admin/employees?name=管理&status=1
+     * name、status 都可以不传，也可以只传一个（四种组合都能查）。
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(@RequestParam(required = false) String name,
+                                       @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量停用员工账号
+     *
+     * 请求：PUT /admin/employees/disable，请求体是 id 数组，如 [2, 3]
+     * 返回实际被停用的账号数量。
+     */
+    @PutMapping("/employees/disable")
+    public Result<Integer> disable(@RequestBody List<Long> ids) {
+        return Result.success("批量停用成功", employeeService.disable(ids));
     }
 
     /**

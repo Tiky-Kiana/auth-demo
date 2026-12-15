@@ -6,6 +6,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * 全局异常处理
@@ -45,6 +46,14 @@ public class GlobalExceptionHandler {
             msg = ex.getFieldError().getDefaultMessage();
         }
         log.warn("参数校验失败: {}", msg);
+        return Result.error(ResultCode.PARAM_ERROR, msg);
+    }
+
+    /** 参数类型不对（比如 status=abc 转不成数字）→ 400 */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public Result<Void> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        String msg = "参数格式不正确：" + e.getName();
+        log.warn("参数类型错误: {}", msg);
         return Result.error(ResultCode.PARAM_ERROR, msg);
     }
 

@@ -25,6 +25,12 @@ public interface EmployeeMapper {
     /** 按姓名模糊查询，用于演示 @RequestParam（查询参数） */
     List<Employee> listByName(@Param("name") String name);
 
+    /** 带可选条件的列表：name 模糊、status 精确，两个条件都可传可不传 */
+    List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /** 批量停用：把 ids 里所有账号的 status 改成 0，返回受影响行数 */
+    int disableByIds(@Param("ids") List<Long> ids);
+
     /** 新增账号，注册时把 BCrypt 哈希写进去 */
     int insert(Employee employee);
 

@@ -98,6 +98,22 @@ public class EmployeeService {
         return list;
     }
 
+    /** 可选条件列表：name / status 传哪个按哪个筛，都不传就查全部 */
+    public java.util.List<Employee> list(String name, Integer status) {
+        String keyword = StringUtils.hasText(name) ? name.trim() : null;
+        java.util.List<Employee> list = employeeMapper.list(keyword, status);
+        list.forEach(e -> e.setPassword(null));
+        return list;
+    }
+
+    /** 批量停用：必须至少选一个账号，返回实际被停用的行数 */
+    public int disable(java.util.List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请选择要停用的账号");
+        }
+        return employeeMapper.disableByIds(ids);
+    }
+
     /**
      * 新增账号（管理端的「注册」）
      *
